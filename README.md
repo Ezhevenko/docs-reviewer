@@ -1,6 +1,6 @@
 # Docs Reviewer
 
-This Next.js service accepts Confluence webhooks containing article text and returns editing recommendations from OpenAI.
+This Next.js service accepts Confluence webhooks containing a Confluence `pageId`, fetches the page content and returns editing recommendations from OpenAI.
 
 ## Usage
 
@@ -8,9 +8,14 @@ This Next.js service accepts Confluence webhooks containing article text and ret
    ```json
    { "prompt": "<your instruction for the model>" }
    ```
-2. Send a `POST` request to `/api/confluence-webhook` with JSON payload:
+2. Set the following environment variables so the service can access Confluence:
+   - `CONFLUENCE_BASE_URL` – base URL of your Confluence instance (e.g. `https://your-domain.atlassian.net`)
+   - `CONFLUENCE_USER` – your Confluence username/email
+   - `CONFLUENCE_API_TOKEN` – API token for the user
+
+3. Send a `POST` request to `/api/confluence-webhook` with JSON payload:
    ```json
-   { "articleText": "<text from Confluence>" }
+   { "pageId": "<confluence page id>" }
    ```
    The response contains recommendations:
    ```json
