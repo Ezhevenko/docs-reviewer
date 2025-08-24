@@ -52,6 +52,22 @@ async function fetchConfluenceContent(pageId: string) {
 
 export async function POST(req: NextRequest) {
   try {
+    const secret = process.env.CONFLUENCE_WEBHOOK_SECRET;
+    if (!secret) {
+      return NextResponse.json(
+        { error: 'Webhook secret not configured' },
+        { status: 500 }
+      );
+    }
+
+    const providedSecret = req.headers.get('x-webhook-secret');
+    if (providedSecret !== secret) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+
     const { pageId } = await req.json();
     if (!pageId) {
       return NextResponse.json(

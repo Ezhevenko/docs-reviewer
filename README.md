@@ -8,8 +8,9 @@ This Next.js service accepts Confluence webhooks containing a Confluence `pageId
    - `CONFLUENCE_BASE_URL` – base URL of your Confluence instance (e.g. `https://your-domain.atlassian.net`)
    - `CONFLUENCE_USER` – your Confluence username/email
    - `CONFLUENCE_API_TOKEN` – API token for the user
+   - `CONFLUENCE_WEBHOOK_SECRET` – shared secret that must match the `X-Webhook-Secret` header
 
-2. Send a `POST` request to `/api/confluence-webhook` with JSON payload:
+2. Send a `POST` request to `/api/confluence-webhook` with the `X-Webhook-Secret` header and JSON payload:
    ```json
    { "pageId": "<confluence page id>" }
    ```
