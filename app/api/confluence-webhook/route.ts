@@ -1,15 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import fs from 'fs/promises';
-import path from 'path';
-
-const PROMPT_PATH = path.join(process.cwd(), 'prompt.json');
-
-async function loadPrompt() {
-  const data = await fs
-    .readFile(PROMPT_PATH, 'utf-8')
-    .catch(() => '{"prompt": ""}');
-  return JSON.parse(data).prompt || '';
-}
+import OpenAI from 'openai';
 
 async function fetchConfluenceContent(pageId: string) {
   const baseUrl = process.env.CONFLUENCE_BASE_URL;
@@ -68,7 +58,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const prompt = await loadPrompt();
     const articleText = await fetchConfluenceContent(pageId);
 
     const apiKey = process.env.OPENAI_API_KEY;
@@ -79,31 +68,16 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
+    const openai = new OpenAI({ apiKey });
+    const response = await openai.responses.create({
+      prompt: {
+        id: 'pmpt_68ab1481167c8196a8681613de8ee9b20385cf7815a5556c',
+        version: '1',
       },
-      body: JSON.stringify({
-        model: 'gpt-4.1-mini',
-        messages: [
-          { role: 'system', content: prompt },
-          { role: 'user', content: articleText },
-        ],
-      }),
+      input: articleText,
     });
 
-    if (!response.ok) {
-      const errText = await response.text();
-      return NextResponse.json(
-        { error: errText },
-        { status: response.status }
-      );
-    }
-
-    const data = await response.json();
-    const recommendations = data.choices?.[0]?.message?.content ?? '';
+    const recommendations = response.output_text || '';
 
     return NextResponse.json({ recommendations });
   } catch (error: any) {

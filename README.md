@@ -4,16 +4,12 @@ This Next.js service accepts Confluence webhooks containing a Confluence `pageId
 
 ## Usage
 
-1. Write the system prompt to `prompt.json` in the project root:
-   ```json
-   { "prompt": "<your instruction for the model>" }
-   ```
-2. Set the following environment variables so the service can access Confluence:
+1. Set the following environment variables so the service can access Confluence:
    - `CONFLUENCE_BASE_URL` – base URL of your Confluence instance (e.g. `https://your-domain.atlassian.net`)
    - `CONFLUENCE_USER` – your Confluence username/email
    - `CONFLUENCE_API_TOKEN` – API token for the user
 
-3. Send a `POST` request to `/api/confluence-webhook` with JSON payload:
+2. Send a `POST` request to `/api/confluence-webhook` with JSON payload:
    ```json
    { "pageId": "<confluence page id>" }
    ```
@@ -27,4 +23,4 @@ This Next.js service accepts Confluence webhooks containing a Confluence `pageId
 - `npm run dev` – start the development server.
 - `npm run build` – build the project.
 
-The project stores no data in a database; the prompt lives only in `prompt.json`.
+The project stores no data in a database; the system prompt is managed via OpenAI's prompt library (`pmpt_68ab1481167c8196a8681613de8ee9b20385cf7815a5556c`).
