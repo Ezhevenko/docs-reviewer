@@ -86,7 +86,7 @@ export async function POST(req: NextRequest) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-5-mini',
+        model: 'gpt-4.1-mini',
         messages: [
           { role: 'system', content: prompt },
           { role: 'user', content: articleText },
