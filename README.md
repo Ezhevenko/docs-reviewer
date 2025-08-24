@@ -23,4 +23,4 @@ This Next.js service accepts Confluence webhooks containing a Confluence `pageId
 - `npm run dev` – start the development server.
 - `npm run build` – build the project.
 
-The project stores no data in a database; the system prompt is managed via OpenAI's prompt library (`pmpt_68ab1481167c8196a8681613de8ee9b20385cf7815a5556c`).
+The project stores no data in a database; the system prompt resides in the root `prompt.json` file.
