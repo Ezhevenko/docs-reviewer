@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import OpenAI from 'openai';
+import fs from 'fs';
+import path from 'path';
 
 async function fetchConfluenceContent(pageId: string) {
   const baseUrl = process.env.CONFLUENCE_BASE_URL;
@@ -68,13 +70,30 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const promptPath = path.join(process.cwd(), 'prompt.json');
+    const systemPrompt = JSON.parse(
+      await fs.promises.readFile(promptPath, 'utf8')
+    );
+
     const openai = new OpenAI({ apiKey });
     const response = await openai.responses.create({
-      prompt: {
-        id: 'pmpt_68ab1481167c8196a8681613de8ee9b20385cf7815a5556c',
-        version: '1',
-      },
-      input: articleText,
+      model: 'gpt-4.1-mini',
+      input: [
+        systemPrompt,
+        {
+          role: 'user',
+          content: [
+            { type: 'input_text', text: articleText },
+          ],
+        },
+      ],
+      text: { format: { type: 'text' } },
+      reasoning: {},
+      tools: [],
+      temperature: 1,
+      max_output_tokens: 8272,
+      top_p: 1,
+      store: true,
     });
 
     const recommendations = response.output_text || '';
