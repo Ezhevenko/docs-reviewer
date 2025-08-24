@@ -21,23 +21,41 @@ async function fetchConfluenceContent(pageId: string) {
   }
 
   const auth = Buffer.from(`${user}:${token}`).toString('base64');
-  const res = await fetch(
-    `${baseUrl}/wiki/rest/api/content/${pageId}?expand=body.storage`,
-    {
-      headers: {
-        Authorization: `Basic ${auth}`,
-        Accept: 'application/json',
-      },
-    }
+  const headers = {
+    Authorization: `Basic ${auth}`,
+    Accept: 'application/json',
+  };
+
+  const metaRes = await fetch(
+    `${baseUrl}/wiki/rest/api/content/${pageId}`,
+    { headers }
   );
 
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Confluence fetch failed: ${text}`);
+  if (!metaRes.ok) {
+    const text = await metaRes.text();
+    throw new Error(`Confluence meta fetch failed: ${text}`);
   }
 
-  const json = await res.json();
-  return json.body?.storage?.value || '';
+  const meta = await metaRes.json();
+  const selfLink: string | undefined = meta?._links?.self;
+  if (!selfLink) {
+    throw new Error('Confluence meta missing self link');
+  }
+
+  const contentUrl =
+    (selfLink.startsWith('http') ? selfLink : `${baseUrl}${selfLink}`) +
+    '?expand=body.export_view';
+  const contentRes = await fetch(contentUrl, { headers });
+
+  if (!contentRes.ok) {
+    const text = await contentRes.text();
+    throw new Error(`Confluence content fetch failed: ${text}`);
+  }
+
+  const json = await contentRes.json();
+  return (
+    json.body?.export_view?.value || json.body?.storage?.value || ''
+  );
 }
 
 export async function POST(req: NextRequest) {
